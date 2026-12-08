@@ -1,55 +1,80 @@
-# صدى · Sada Network Intelligence
+# Sada Network Intelligence · صدى
 
-منصة تكتشف المناطق التي يعاني فيها عملاء الاتصالات من شبكة سيئة **دون أن يشتكوا**، وتشخّص السبب، وتقترح أرخص علاج فعّال، وترتّب ما يُراجَع أولاً.
+**English** · [العربية](README.ar.md)
 
-![لوحة القيادة](public/images/dashboard.png)
+Find telecom customers who suffer poor network quality **without ever complaining**, diagnose why, recommend the cheapest effective fix, and rank which areas to review first.
 
-## المشكلة
+[![Live demo](https://img.shields.io/badge/Live_demo-onrender.com-4fd1e8)](https://sada-network-intelligence.onrender.com)
+![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
+![Next.js](https://img.shields.io/badge/Next.js-15-000000?logo=nextdotjs&logoColor=white)
+![scikit-learn](https://img.shields.io/badge/scikit--learn-F7931E?logo=scikitlearn&logoColor=white)
+![MapLibre](https://img.shields.io/badge/MapLibre_GL-396CB2)
 
-المشغّل يعرف بالمشكلة حين يشتكي العميل أو حين يتدهور متوسط برج كامل. لكن أغلب المتضررين لا يشتكون، بل يغادرون. ومتوسطات الأبراج تُخفي قطاعات متضررة داخل أبراج تبدو سليمة.
+![Dashboard](public/images/dashboard.png)
 
-## كيف يعمل
+> Built for the Telethon 2026 telecom solutions hackathon.
 
-1. **الرصد**: درجة تجربة (0–100) لكل خط من مؤشرات الشبكة، وIsolation Forest يلتقط الشذوذ.
-2. **التشخيص**: أربعة أسباب (ازدحام البرج، ضعف التغطية داخل المبنى، جهاز قديم، قيود الباقة) من سجلات الشبكة السلبية فقط، دون أي فحص نشط على العميل.
-3. **العلاج الأرخص**: محسّن يختار فئة رصيد (0/10/25/50 ريال) تعظّم صافي القيمة، فيعوّض من يستحق فقط.
-4. **التجميع والخصوصية**: النتائج تُعرض مجمّعة على خلايا تحليل (نحو 5 كم)، وتُخفى أي خلية فيها أقل من 30 عميلاً.
+## The problem
 
-## ما الحقيقي وما المحاكى
+Operators learn about network problems when customers complain or when a whole tower's average degrades. Most affected customers never complain: they quietly churn. Tower-level averages also hide degraded pockets inside towers that look healthy.
 
-| الطبقة | النوع | المصدر |
+## How it works
+
+| Step | What happens | Technique |
 |---|---|---|
-| مواقع الأبراج (286 موقعاً: 222 برجاً و64 صارياً) | **حقيقية** | OpenStreetMap، الملكية غير موثّقة في 285 موقعاً |
-| العملاء ومؤشرات الشبكة والحمل والشكاوى | **محاكاة** | مولَّدة فوق 263 موقعاً مؤهلاً من المواقع الحقيقية |
-| دراسة حي الياسمين (2022) | **مرجع علمي** | أرقام منشورة فقط، ليست طبقة GIS |
+| **1. Detect** | Score every line's experience from 0 to 100 and flag abnormal patterns | Experience score + Isolation Forest |
+| **2. Diagnose** | Attribute the cause: tower congestion, weak indoor coverage, old device, or plan throttling | Random Forest on passive network logs, with rule fallback |
+| **3. Predict** | Estimate each customer's churn risk | Gradient Boosting, out-of-fold |
+| **4. Optimize** | Pick the cheapest credit tier (0 / 10 / 25 / 50 SAR) that maximizes net retained value | Per-customer value optimizer |
+| **5. Prioritize** | Aggregate results into ~5 km analysis cells and rank them by exposure | Area aggregation with k-anonymity |
 
-كل رقم في الواجهة يحمل شارة توضح نوعه. لا يُنسب أي موقع إلى مشغّل بعينه.
+All diagnosis uses passive network records only. Sada never runs active probes on customer devices.
 
-## النتائج على بيانات المحاكاة
+## Real vs. simulated data
 
-| | التقليدي | صدى |
+| Layer | Type | Source |
 |---|---|---|
-| اكتشاف المتضررين الصامتين | 45.9% | **72.9%** |
-| دقة الاكتشاف | 46.7% | **96.4%** |
-| دقة التشخيص | — | 97.1% |
-| دقة التنبؤ بالمغادرة (AUC) | — | 0.83 |
-| توفير التعويضات مقابل مبلغ موحّد | — | 79.4% |
+| Tower sites: 286 in Riyadh (222 towers, 64 masts) | **Real** | OpenStreetMap; ownership unverified for 285 sites |
+| Customers, network KPIs, load, complaints | **Simulated** | Generated around 263 eligible real sites |
+| Al-Yasmeen district study (2022) | **Reference** | Published figures only, not used as a GIS layer |
 
-> هذه الأرقام على بيانات نحن من ولّدها. تثبت أن المنطق يعمل، ولا تثبت الأداء على شبكة حقيقية. انظر [الحدود](docs/methodology.md#حدود-يجب-ذكرها-بصراحة).
+Every number in the UI carries a badge showing its type. No site is attributed to a specific operator.
 
-## واجهة المستخدم
+## Results on simulated data
 
-| الخريطة | الإشارات الصامتة |
+| Metric | Traditional | Sada |
+|---|---|---|
+| Silent-sufferer recall | 45.9% | **72.9%** |
+| Detection precision | 46.7% | **96.4%** |
+| Diagnosis accuracy | — | 97.1% |
+| Churn prediction (AUC) | — | 0.83 |
+| Compensation saved vs. flat credit | — | 79.4% |
+
+> These results come from data we generated. They show the logic works end to end; they do not prove performance on a live network. See [methodology and limits](docs/methodology.md).
+
+## Screenshots
+
+| Network map | Silent signals |
 |---|---|
-| ![الخريطة](public/images/network-map.png) | ![الإشارات](public/images/silent-customers.png) |
-| **التشخيص** | **مصادر البيانات** |
-| ![التشخيص](public/images/diagnostics.png) | ![المصادر](public/images/data-sources.png) |
+| ![Network map](public/images/network-map.png) | ![Silent signals](public/images/silent-customers.png) |
+| **Diagnostics** | **Data sources** |
+| ![Diagnostics](public/images/diagnostics.png) | ![Data sources](public/images/data-sources.png) |
 
-الصفحات: لوحة القيادة · الخريطة (جغرافي + تحليلي، بحث، طبقات، مقياس زمني) · الإشارات الصامتة · التشخيص · التنبؤات · مصادر البيانات وتقرير الجودة. تصدير CSV للخلايا والمواقع.
+**Pages:** Dashboard · Network map (geographic and analytical views, search, layers, dark or satellite basemap, 24-hour timeline) · Silent signals · Diagnostics · Predictions · Data sources with a quality report. Areas and sites export to CSV. The interface is Arabic (RTL).
 
-## التشغيل
+## Privacy by design
 
-المتطلبات: Python 3.12+ وNode.js 20+.
+- Results are shown per area, never per person.
+- Any area or tower with fewer than 30 customers is suppressed (configurable via `SADA_MIN_GROUP_SIZE`).
+- Customer-level endpoints return `403` unless `SADA_CUSTOMER_LEVEL=true`, intended for an operator's internal environment only.
+- No names, phone numbers, or national IDs. Sada drafts messages but never contacts customers directly.
+
+Details: [docs/privacy.md](docs/privacy.md).
+
+## Quick start
+
+Requirements: Python 3.12+ and Node.js 20+.
 
 ```bash
 pip install -r requirements.txt
@@ -57,56 +82,62 @@ npm install
 npm run data:demo
 ```
 
-في نافذتين:
+Then, in two terminals:
 
 ```bash
-npm run api     # http://localhost:8000  (التوثيق على /docs)
+npm run api     # http://localhost:8000  (interactive docs at /docs)
 npm run dev     # http://localhost:3000
 ```
 
-الاختبارات: `npm run test:api` ثم `npm run lint`.
+Tests: `npm run test:api` and `npm run lint`.
 
-### النشر على سيرفر برابط واحد
+## Deployment
 
-المستودع جاهز للنشر على [Render](https://render.com) مجاناً عبر `Dockerfile`: الواجهة تُبنى ثم يخدمها FastAPI مع الـ API من نفس الرابط.
+The repository deploys to [Render](https://render.com) as a single Docker service: the frontend is built to static files and served by FastAPI alongside the API.
 
-1. سجّل في Render بحساب GitHub.
-2. **New ← Web Service** ← اختر المستودع. Render يكتشف `Dockerfile` تلقائياً.
-3. اختر الخطة **Free** ← **Deploy**.
+1. Sign in to Render with GitHub.
+2. **New → Web Service** → select this repository. Render detects the `Dockerfile`.
+3. Choose the **Free** plan → **Deploy**.
 
-الخطة المجانية تنام بعد 15 دقيقة بلا زيارات، وأول فتح بعدها يستغرق قرابة دقيقة.
+Models are trained once during the Docker build and cached, so the server starts in about a second. The free plan sleeps after 15 minutes of inactivity; the first visit afterwards takes about a minute.
 
-- أول طلب للـ API يستغرق بضع ثوانٍ لتدريب النماذج.
-- **الخريطة الأساسية تحتاج إنترنت** لتحميل بلاطات Esri الداكنة (بدون مفتاح). بدون إنترنت تظهر الطبقات (الأبراج والخلايا) على خلفية داكنة.
+The basemap (Esri dark gray or satellite imagery, no API key) needs internet access. Offline, the tower and area layers still render on a dark background.
 
-## التقنيات
+## Tech stack
 
-- **التحليل**: Python، pandas، scikit-learn
-- **الخادم**: FastAPI، Pydantic، pytest
-- **الواجهة**: Next.js 15، React 19، TypeScript، MapLibre GL، عربي RTL بخط Tajawal
+| Layer | Tools |
+|---|---|
+| Analytics | Python, pandas, NumPy, scikit-learn |
+| Backend | FastAPI, Pydantic, pytest |
+| Frontend | Next.js 15, React 19, TypeScript, MapLibre GL, Tajawal font |
+| Deployment | Docker, Render |
 
-## هيكل المستودع
+## Project structure
 
 ```
 sada-network-intelligence/
 ├── data/
-│   ├── demo/                      بيانات المحاكاة (تُولَّد)
-│   └── real/infrastructure/       مواقع الأبراج الحقيقية من OSM
-├── models/                        التحليل والتجميع وجودة البيانات
-├── backend/                       FastAPI والاختبارات
+│   ├── demo/                      simulated data (generated)
+│   └── real/infrastructure/       real tower sites from OpenStreetMap
+├── models/                        analytics, aggregation, data quality
+├── backend/                       FastAPI app and tests
 ├── src/
-│   ├── app/                       صفحات Next.js
-│   ├── components/                الخريطة والرسوم والبطاقات
+│   ├── app/                       Next.js pages
+│   ├── components/                map, charts, cards
 │   ├── features/                  dashboard · network-map · silent-customers · diagnostics · predictions · data-sources
-│   ├── services/ · lib/ · types/
-├── scripts/                       توليد البيانات واللقطات
-└── docs/                          البنية، الـ API، البيانات، المنهجية، الخصوصية، الخرائط
+│   └── services/ · lib/ · types/
+├── scripts/                       data generation, model cache, screenshots
+├── docs/                          architecture, API, data, methodology, privacy, maps
+└── Dockerfile
 ```
 
-## التوثيق
+## Documentation
 
-[البنية](docs/architecture.md) · [الـ API](docs/api.md) · [عقد البيانات](docs/data-contract.md) · [المنهجية](docs/methodology.md) · [الخصوصية](docs/privacy.md) · [الخرائط والتراخيص](docs/maps-and-licensing.md) · [مرجع الياسمين](docs/research-reference.md)
+[Architecture](docs/architecture.md) · [API reference](docs/api.md) · [Data contract](docs/data-contract.md) · [Methodology](docs/methodology.md) · [Privacy](docs/privacy.md) · [Maps and licensing](docs/maps-and-licensing.md) · [Al-Yasmeen reference](docs/research-reference.md)
 
-## GitHub Topics
+The detailed docs are written in Arabic.
 
-`artificial-intelligence` · `telecommunications` · `network-intelligence` · `machine-learning` · `customer-experience` · `gis` · `maplibre`
+## Data attribution
+
+- Tower sites © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, available under the ODbL.
+- Basemap tiles © Esri and its data providers.
