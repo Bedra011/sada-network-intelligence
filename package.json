@@ -10,7 +10,8 @@
     "lint": "tsc --noEmit",
     "api": "python -m uvicorn backend.app.main:app --reload --port 8000",
     "data:demo": "python scripts/generate_demo_data.py",
-    "test:api": "pytest"
+    "test:api": "pytest",
+    "build:server": "node -e \"process.env.SADA_EXPORT='1';require('child_process').execSync('npx next build',{stdio:'inherit',env:process.env})\""
   },
   "dependencies": {
     "@fontsource/tajawal": "^5.1.0",

@@ -1,6 +1,7 @@
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 
 from . import config, state
 from .routes import areas, customers, dashboard, data_sources, diagnostics, infrastructure, network, predictions, reports, system
@@ -27,3 +28,6 @@ async def invalid_data(_: Request, exc: ValueError):
 
 for module in (system, dashboard, areas, infrastructure, network, diagnostics, predictions, reports, data_sources, customers):
     app.include_router(module.router)
+
+if config.FRONTEND_DIR.is_dir():
+    app.mount('/', StaticFiles(directory=config.FRONTEND_DIR, html=True), name='frontend')

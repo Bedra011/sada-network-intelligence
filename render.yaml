@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: sada-network-intelligence
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: SADA_DATA_SOURCE
+        value: demo
+      - key: SADA_MIN_GROUP_SIZE
+        value: "30"
