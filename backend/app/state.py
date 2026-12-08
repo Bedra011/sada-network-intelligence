@@ -1,3 +1,5 @@
+import pickle
+import threading
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from functools import lru_cache
@@ -62,8 +64,38 @@ def get_context(source: str, min_group: int) -> Context:
     )
 
 
+_lock = threading.Lock()
+_loaded: Context | None = None
+
+
+def load_cached() -> Context | None:
+    path = config.CACHE_PATH
+    if path is None or not path.exists():
+        return None
+    with path.open('rb') as f:
+        ctx = pickle.load(f)
+    if ctx.source != config.DATA_SOURCE:
+        return None
+    return ctx
+
+
+def save_cache(ctx: Context) -> None:
+    path = config.CACHE_PATH
+    if path is None:
+        raise RuntimeError('SADA_CACHE_PATH غير محدد')
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open('wb') as f:
+        pickle.dump(ctx, f)
+
+
 def context() -> Context:
-    return get_context(config.DATA_SOURCE, config.MIN_GROUP_SIZE)
+    global _loaded
+    if _loaded is not None:
+        return _loaded
+    with _lock:
+        if _loaded is None:
+            _loaded = load_cached() or get_context(config.DATA_SOURCE, config.MIN_GROUP_SIZE)
+        return _loaded
 
 
 def analysis() -> Analysis:

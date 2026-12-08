@@ -1,3 +1,6 @@
+import threading
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
@@ -6,7 +9,22 @@ from fastapi.staticfiles import StaticFiles
 from . import config, state
 from .routes import areas, customers, dashboard, data_sources, diagnostics, infrastructure, network, predictions, reports, system
 
-app = FastAPI(title='Sada Network Intelligence API', version='1.0.0')
+
+
+def warm_up():
+    try:
+        state.context()
+    except Exception:
+        pass
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    threading.Thread(target=warm_up, daemon=True).start()
+    yield
+
+
+app = FastAPI(title='Sada Network Intelligence API', version='1.0.0', lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
