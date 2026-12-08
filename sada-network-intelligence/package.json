@@ -1,0 +1,28 @@
+{
+  "name": "sada-network-intelligence",
+  "version": "1.0.0",
+  "private": true,
+  "description": "صدى: اكتشاف العملاء المتضررين بصمت من شبكة الاتصالات وتشخيص السبب وعلاجه",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "tsc --noEmit",
+    "api": "python -m uvicorn backend.app.main:app --reload --port 8000",
+    "data:demo": "python scripts/generate_demo_data.py",
+    "test:api": "pytest"
+  },
+  "dependencies": {
+    "@fontsource/tajawal": "^5.1.0",
+    "maplibre-gl": "^4.7.1",
+    "next": "^15.1.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "typescript": "^5.6.0"
+  }
+}

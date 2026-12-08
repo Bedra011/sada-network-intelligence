@@ -1,0 +1,16 @@
+node_modules/
+.next/
+out/
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+.env
+.env.local
+*.tsbuildinfo
+next-env.d.ts
+data/real/*
+!data/real/README.md
+!data/real/.gitkeep
+!data/real/infrastructure/
+.DS_Store
